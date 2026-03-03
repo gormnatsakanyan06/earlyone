@@ -47,3 +47,29 @@ class GovernmentBranchAdmin(admin.ModelAdmin):
 @admin.register(GovernmentAction)
 class GovernmentActionAdmin(admin.ModelAdmin):
     list_display = ["government", "branch", "created_at", "governmentaction"]    
+
+
+
+#banks
+
+
+@admin.register(Bank)
+class BankAdmin(admin.ModelAdmin):
+    list_display = ['id', 'name', 'code', 'created_at']
+    search_fields = ['name', 'code']
+    list_filter = ['created_at']
+
+
+
+@admin.register(BankBranch)
+class BankBranchAdmin(admin.ModelAdmin):
+    list_display = ['id', 'address', 'branch_code', 'bank', 'city', 'is_active']
+    search_fields = [ 'branch_code', 'city']
+    list_filter = ['bank', 'is_active']   
+
+
+@admin.register(BankAction)
+class BankActionsAdmin(admin.ModelAdmin):
+    list_display = ['id', 'branch', 'name', 'created_at']
+    search_fields = ['name', ]
+    list_filter = ['branch', 'created_at']

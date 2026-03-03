@@ -183,3 +183,59 @@ class GovernmentAction(models.Model):
         return f"{self.government.get_government_display()} | {self.branch.address} | {self.get_governmentaction_display()}"
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+
+
+
+# Bank
+
+
+class Bank(models.Model):
+    name = models.CharField(max_length=80)
+    code = models.CharField(max_length=50, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class BankBranch(models.Model):
+
+    bank= models.ForeignKey(
+        Bank,
+        on_delete= models.CASCADE,
+        related_name="branches"
+    )
+
+    
+
+    branch_code= models.CharField(max_length=50, unique=True)
+    address= models.CharField(max_length=250)
+    city= models.CharField(max_length=50)
+    phone= models.CharField(max_length=25)
+    is_active= models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.address
+    
+
+class BankAction(models.Model):
+
+    bank = models.ForeignKey(
+        Bank,
+        on_delete=models.CASCADE,
+        related_name="actions"
+    )
+    
+    branch = models.ForeignKey(
+        BankBranch,
+        on_delete=models.CASCADE,
+        related_name="actions"
+    )
+    name = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
