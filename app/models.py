@@ -2,6 +2,7 @@ from django.db import models
 
 from smart_selects.db_fields import ChainedForeignKey
 
+
 # Service
 
 class Service(models.Model):
@@ -55,11 +56,17 @@ class ServiceAction(models.Model):
         blank=True
     )
 
-    branch = models.ForeignKey(
+    branch = ChainedForeignKey(
         ServiceBranch,
+        chained_field="service",
+        chained_model_field="service",
+        show_all=False,
+        auto_choose=True,
+        sort=True,
         on_delete=models.CASCADE,
         related_name="actions",
-        null=True
+        null=True,
+        blank=True
     )
     
     created_at = models.DateTimeField(auto_now_add=True, null=True)
@@ -123,8 +130,13 @@ class TelecomAction(models.Model):
         related_name="actions"
     )
 
-    branch = models.ForeignKey(
+    branch = ChainedForeignKey(
         TelecomBranch,
+        chained_field="telecom",
+        chained_model_field="telecom",
+        show_all=False,
+        auto_choose=True,
+        sort=True,
         on_delete=models.CASCADE,
         related_name="actions",
         null=True
@@ -191,11 +203,16 @@ class GovernmentAction(models.Model):
         on_delete=models.CASCADE,
         related_name="actions",
     ) 
-    branch = models.ForeignKey(
+    branch = ChainedForeignKey(
         GovernmentBranch,
+        chained_field="government",
+        chained_model_field="government",
+        show_all=False,
+        auto_choose=True,
+        sort=True,
         on_delete=models.CASCADE,
         related_name="actions",
-    ) 
+    )
     def __str__(self):
         return f"{self.government.get_government_display()} | {self.get_governmentaction_display()}"
 
