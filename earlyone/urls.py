@@ -16,7 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from django.urls import path, include
+
+
+from app.views import home
+
 
 urlpatterns = [
+    path('', home),   # homepage
     path('admin/', admin.site.urls),
+    path("chaining/", include("smart_selects.urls")),
 ]

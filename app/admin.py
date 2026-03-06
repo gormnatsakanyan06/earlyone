@@ -70,6 +70,6 @@ class BankBranchAdmin(admin.ModelAdmin):
 
 @admin.register(BankAction)
 class BankActionsAdmin(admin.ModelAdmin):
-    list_display = ['id', 'branch', 'name', 'created_at']
-    search_fields = ['name', ]
+    list_display = ['id', 'branch', 'action', 'created_at']
+    search_fields = ['action', ]
     list_filter = ['branch', 'created_at']

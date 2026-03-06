@@ -1,5 +1,7 @@
 from django.db import models
 
+from smart_selects.db_fields import ChainedForeignKey
+
 # Service
 
 class Service(models.Model):
@@ -63,8 +65,16 @@ class ServiceAction(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=True)
 
 
+    # def __str__(self):
+    #     return f"{self.service.get_type_display()} | {self.branch.name} | {self.branch.address} | {self.actiontype}"
+    
+
     def __str__(self):
-        return f"{self.service.get_type_display()} | {self.branch.name} | {self.branch.address} | {self.actiontype}"
+        service = self.service.get_type_display() if self.service else "No Service"
+        branch_name = self.branch.name if self.branch else "No Branch"
+        branch_address = self.branch.address if self.branch else "No Address"
+
+        return f"{service} | {branch_name} | {branch_address} | {self.actiontype}"
 
 #Telecom        
 
@@ -105,7 +115,7 @@ class TelecomAction(models.Model):
         ("aqsesuar", "Հեռախոսների, աքսեսուարների և սարքավորումների ձեռքբերում"),
         ("xorhrdatvutyun", "Խորհրդատվություն և աջակցում")
     ]        
-    telecomaction = models.CharField(max_length=30, choices=ACTION_TYPES, unique=True, null=True)
+    telecomaction = models.CharField(max_length=30, choices=ACTION_TYPES,  null=True)
 
     telecom = models.ForeignKey(
         Telecom,
@@ -123,8 +133,15 @@ class TelecomAction(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=True)
 
 
+    # def __str__(self):
+    #     return f"{self.telecom.get_telecom_display()} | {self.branch.address} | {self.get_telecomaction_display()}"
+
     def __str__(self):
-        return f"{self.telecom.get_telecom_display()} | {self.branch.address} | {self.get_telecomaction_display()}"
+        telecom = self.telecom.get_telecom_display() if self.telecom else "No Telecom"
+        address = self.branch.address if self.branch else "No Branch"
+        action = self.get_telecomaction_display() if self.telecomaction else "No Action"
+
+        return f"{telecom} | {address} | {action}"
 
 
   
@@ -180,7 +197,7 @@ class GovernmentAction(models.Model):
         related_name="actions",
     ) 
     def __str__(self):
-        return f"{self.government.get_government_display()} | {self.branch.address} | {self.get_governmentaction_display()}"
+        return f"{self.government.get_government_display()} | {self.get_governmentaction_display()}"
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -221,6 +238,9 @@ class BankBranch(models.Model):
         return self.address
     
 
+
+
+
 class BankAction(models.Model):
 
     bank = models.ForeignKey(
@@ -228,14 +248,24 @@ class BankAction(models.Model):
         on_delete=models.CASCADE,
         related_name="actions"
     )
-    
-    branch = models.ForeignKey(
+
+    branch = ChainedForeignKey(
         BankBranch,
+        chained_field="bank",
+        chained_model_field="bank",
+        show_all=False,
+        auto_choose=True,
+        sort=True,
         on_delete=models.CASCADE,
         related_name="actions"
     )
-    name = models.CharField(max_length=100)
+
+    action= models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.name
+        return self.action
+    
+
+
+    
